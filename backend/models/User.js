@@ -24,7 +24,19 @@ const userSchema = new mongoose.Schema(
       trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
     },
-    password: { type: String, required: true, minlength: 8, select: false },
+    // Password is required for email accounts; Google-only accounts leave it unset.
+    password: {
+      type: String,
+      required: [
+        function passwordRequired() {
+          return !this.googleId;
+        },
+        'Password is required',
+      ],
+      minlength: 8,
+      select: false,
+    },
+    googleId: { type: String, trim: true, sparse: true, unique: true, index: true },
     phone: { type: String, trim: true, maxlength: 20, default: '' },
     address: { type: addressSchema, default: () => ({}) },
     role: { type: String, enum: ['admin', 'customer'], default: 'customer', index: true },
@@ -40,13 +52,14 @@ userSchema.index({ name: 1 });
 userSchema.index({ createdAt: -1 });
 
 userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+  if (!this.isModified('password') || !this.password) return next();
   this.password = await bcrypt.hash(this.password, 12);
   if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
   next();
 });
 
 userSchema.methods.comparePassword = function comparePassword(candidate) {
+  if (!this.password) return Promise.resolve(false);
   return bcrypt.compare(candidate, this.password);
 };
 

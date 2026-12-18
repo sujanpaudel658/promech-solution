@@ -72,8 +72,11 @@ export default function Products() {
   }, [debouncedSearch]);
 
   useEffect(() => {
-    if ((params.get('minPrice') || '') !== debouncedMin || (params.get('maxPrice') || '') !== debouncedMax) {
-      update({ minPrice: debouncedMin, maxPrice: debouncedMax });
+    // Ignore accidental "0" from mobile number inputs so the catalogue is not filtered empty.
+    const nextMin = debouncedMin === '0' ? '' : debouncedMin;
+    const nextMax = debouncedMax === '0' ? '' : debouncedMax;
+    if ((params.get('minPrice') || '') !== nextMin || (params.get('maxPrice') || '') !== nextMax) {
+      update({ minPrice: nextMin, maxPrice: nextMax });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedMin, debouncedMax]);
@@ -221,7 +224,7 @@ export default function Products() {
           </p>
 
           {loading ? (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-6 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => <ProductCardSkeleton key={i} />)}
             </div>
           ) : result.products.length === 0 ? (
@@ -229,7 +232,7 @@ export default function Products() {
               <EmptyState icon={PackageSearch} title="No products found" message="Try adjusting your search or filters to find what you are looking for." action={<button onClick={clearAll} className="btn-primary">Clear filters</button>} />
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-6 xl:grid-cols-3">
               {result.products.map((p) => <ProductCard key={p._id} product={p} />)}
             </div>
           )}

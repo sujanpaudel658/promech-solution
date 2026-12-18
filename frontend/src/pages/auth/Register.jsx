@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { UserPlus } from 'lucide-react';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 import PasswordInput, { passwordError } from '../../components/PasswordInput';
 import { FormField, Spinner } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -61,6 +62,9 @@ export default function Register() {
           {loading ? <Spinner size={18} /> : <UserPlus size={18} />} Create account
         </button>
       </form>
+      <div className="mt-5">
+        <GoogleSignInButton label="signup_with" />
+      </div>
       <p className="mt-6 text-center text-sm text-slate-500">
         Already have an account? <Link to="/login" className="font-semibold text-accent-600 hover:underline">Sign in</Link>
       </p>

@@ -29,6 +29,12 @@ export function AuthProvider({ children }) {
     return res.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const res = await authService.googleLogin(credential);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -45,10 +51,11 @@ export function AuthProvider({ children }) {
       isAdmin: user?.role === 'admin',
       login,
       register,
+      loginWithGoogle,
       logout,
       setUser,
     }),
-    [user, loading, login, register, logout],
+    [user, loading, login, register, loginWithGoogle, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

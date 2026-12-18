@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { LogIn } from 'lucide-react';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 import PasswordInput from '../../components/PasswordInput';
 import { FormField, Spinner } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -45,6 +46,9 @@ export default function Login() {
           {loading ? <Spinner size={18} /> : <LogIn size={18} />} Sign in
         </button>
       </form>
+      <div className="mt-5">
+        <GoogleSignInButton label="signin_with" />
+      </div>
       <p className="mt-6 text-center text-sm text-slate-500">
         New to ProMech Solutions? <Link to="/register" className="font-semibold text-accent-600 hover:underline">Create an account</Link>
       </p>

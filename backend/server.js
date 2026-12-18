@@ -36,7 +36,9 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-        'connect-src': ["'self'", 'ws:', 'wss:'],
+        'script-src': ["'self'", 'https://accounts.google.com'],
+        'frame-src': ["'self'", 'https://accounts.google.com'],
+        'connect-src': ["'self'", 'ws:', 'wss:', 'https://accounts.google.com'],
         'font-src': ["'self'", 'https:', 'data:'],
         'style-src': ["'self'", "'unsafe-inline'", 'https:'],
       },

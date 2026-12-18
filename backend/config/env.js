@@ -16,6 +16,9 @@ const env = {
     email: process.env.ADMIN_EMAIL || 'prabesh@promech.com',
     password: process.env.ADMIN_PASSWORD || 'admin123',
   },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID || '',
+  },
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: process.env.CLOUDINARY_API_KEY || '',

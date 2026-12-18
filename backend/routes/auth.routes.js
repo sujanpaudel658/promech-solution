@@ -4,6 +4,8 @@ import {
   changePassword,
   forgotPassword,
   getMe,
+  googleConfig,
+  googleLogin,
   login,
   logout,
   register,
@@ -53,6 +55,15 @@ router.post(
   authLimiter,
   validate([emailRule, body('password').isString().notEmpty().withMessage('Password is required')]),
   login,
+);
+
+router.get('/google/config', googleConfig);
+
+router.post(
+  '/google',
+  authLimiter,
+  validate([body('credential').isString().notEmpty().withMessage('Google credential is required')]),
+  googleLogin,
 );
 
 router.post('/logout', logout);

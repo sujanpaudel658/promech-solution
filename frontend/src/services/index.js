@@ -5,6 +5,8 @@ const data = (promise) => promise.then((res) => res.data);
 export const authService = {
   register: (payload) => data(api.post('/auth/register', payload)),
   login: (payload) => data(api.post('/auth/login', payload)),
+  googleConfig: () => data(api.get('/auth/google/config')),
+  googleLogin: (credential) => data(api.post('/auth/google', { credential })),
   logout: () => data(api.post('/auth/logout')),
   me: () => data(api.get('/auth/me')),
   updateProfile: (payload) => data(api.put('/auth/profile', payload)),
