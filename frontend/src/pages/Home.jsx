@@ -132,7 +132,7 @@ export default function Home() {
                 About ProMech
               </Link>
             </div>
-            <SearchBox className="mt-8 max-w-md [&_input]:border-white/10 [&_input]:bg-white [&_input]:text-ink-900" />
+            <SearchBox className="mt-8 max-w-md md:hidden [&_input]:border-white/10 [&_input]:bg-white [&_input]:text-ink-900" />
           </div>
 
           <div className="reveal reveal-delay-2 relative mx-auto w-full max-w-lg lg:max-w-none">
