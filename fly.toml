@@ -3,6 +3,11 @@ primary_region = "sin"
 
 [build]
 
+# Keep uploaded product photos across restarts (without Cloudinary).
+[mounts]
+  source = "promech_uploads"
+  destination = "/app/backend/uploads"
+
 [http_service]
   internal_port = 10000
   force_https = true

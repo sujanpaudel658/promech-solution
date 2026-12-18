@@ -36,6 +36,7 @@ const validate = (f) => {
   }
   if (f.stock === '' || !Number.isInteger(Number(f.stock)) || Number(f.stock) < 0) e.stock = 'Enter a whole number ≥ 0';
   if (f.sku && !/^[A-Za-z0-9-_]+$/.test(f.sku)) e.sku = 'Letters, numbers, - and _ only';
+  if (!f.images?.length) e.images = 'Add at least one product image';
   return e;
 };
 
@@ -139,8 +140,15 @@ export default function ProductForm() {
           </section>
 
           <section className="card space-y-4 p-6">
-            <h2 className="font-semibold text-ink-900">Images</h2>
-            <ImageUploader images={form.images} onChange={(images) => setForm((f) => ({ ...f, images }))} />
+            <h2 className="font-semibold text-ink-900">Images *</h2>
+            <ImageUploader
+              images={form.images}
+              onChange={(images) => {
+                setForm((f) => ({ ...f, images }));
+                if (errors.images) setErrors((er) => ({ ...er, images: undefined }));
+              }}
+            />
+            {errors.images && <p className="text-sm text-red-600">{errors.images}</p>}
           </section>
 
           <section className="card space-y-4 p-6">

@@ -11,7 +11,8 @@ RUN npm install --prefix frontend \
 COPY frontend ./frontend
 COPY backend ./backend
 
-RUN npm run build --prefix frontend
+RUN npm run build --prefix frontend \
+ && mkdir -p backend/uploads
 
 ENV NODE_ENV=production
 ENV PORT=10000

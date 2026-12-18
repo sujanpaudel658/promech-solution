@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
 
 export default function SmartImage({ src, alt, className = '', iconSize = 28 }) {
   const [failed, setFailed] = useState(false);
 
+  // Reset when the source changes (e.g. after a successful admin upload).
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (!src || failed) {
     return (
-      <div className={`grid place-items-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 ${className}`}>
+      <div className={`grid place-items-center bg-gradient-to-br from-ink-100 to-ink-200 text-ink-400 ${className}`}>
         <ImageOff size={iconSize} />
       </div>
     );

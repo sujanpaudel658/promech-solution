@@ -3,11 +3,25 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import cloudinary, { isCloudinaryConfigured } from '../config/cloudinary.js';
+import env from '../config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 
-const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
+const EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+};
+
+const publicBase = () => (env.clientUrl || '').replace(/\/$/, '');
+
+const toPublicUrl = (relativePath) => {
+  const base = publicBase();
+  return base ? `${base}${relativePath}` : relativePath;
+};
 
 const uploadToCloudinary = (file, folder) =>
   new Promise((resolve, reject) => {
@@ -20,9 +34,11 @@ const uploadToCloudinary = (file, folder) =>
 
 const saveLocally = async (file) => {
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${EXT[file.mimetype] || '.img'}`;
+  const ext = EXT[file.mimetype] || path.extname(file.originalname || '').toLowerCase() || '.img';
+  const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
   await fs.writeFile(path.join(UPLOAD_DIR, name), file.buffer);
-  return { url: `/uploads/${name}`, publicId: `local:${name}` };
+  const relative = `/uploads/${name}`;
+  return { url: toPublicUrl(relative), publicId: `local:${name}` };
 };
 
 export const storeImages = (files, folder = 'products') =>
