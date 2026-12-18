@@ -1,0 +1,85 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Clock, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import useLiveUpdates, { CATALOG_EVENTS } from '../hooks/useLiveUpdates';
+import { categoryService } from '../services';
+import Logo from './Logo';
+
+export default function Footer() {
+  const [categories, setCategories] = useState([]);
+  // Only categories that currently contain products are listed.
+  const load = useCallback(() => {
+    categoryService
+      .list()
+      .then((r) => setCategories(r.categories.filter((c) => c.productCount > 0).slice(0, 6)))
+      .catch(() => {});
+  }, []);
+  useEffect(load, [load]);
+  useLiveUpdates(CATALOG_EVENTS, load);
+
+  const heading = 'mb-4 text-sm font-semibold tracking-wider text-white uppercase';
+  const link = 'text-sm text-ink-200 transition-colors hover:text-accent-400';
+
+  return (
+    <footer className="mt-auto bg-ink-950 text-ink-200">
+      <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Logo light className="h-14" />
+          <p className="mt-5 text-sm leading-relaxed">
+            ProMech Solutions brings you genuine CCTV and security cameras, headphones, keyboards and accessories for your phone, computer and laptop, delivered across Nepal.
+          </p>
+          <div className="mt-5 flex gap-2">
+            {[Facebook, Instagram, Linkedin, Youtube].map((Icon, i) => (
+              <a key={i} href="#" className="grid h-9 w-9 place-items-center rounded-lg bg-ink-900 transition hover:bg-accent-500 hover:text-white" aria-label="Social link">
+                <Icon size={16} />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4 className={heading}>Quick links</h4>
+          <ul className="space-y-2.5">
+            <li><Link to="/products" className={link}>All products</Link></li>
+            <li><Link to="/products?onSale=true" className={link}>Special offers</Link></li>
+            <li><Link to="/about" className={link}>About us</Link></li>
+            <li><Link to="/contact" className={link}>Contact</Link></li>
+            <li><Link to="/account/orders" className={link}>Track order</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className={heading}>Categories</h4>
+          <ul className="space-y-2.5">
+            {categories.map((c) => (
+              <li key={c._id}>
+                <Link to={`/products?category=${c._id}`} className={link}>{c.name}</Link>
+              </li>
+            ))}
+            {categories.length === 0 && <li><Link to="/products" className={link}>Browse the shop</Link></li>}
+          </ul>
+        </div>
+
+        <div>
+          <h4 className={heading}>Get in touch</h4>
+          <ul className="space-y-3 text-sm">
+            <li className="flex gap-3"><MapPin size={18} className="shrink-0 text-accent-400" /> Dhalchen, Lalitpur, Nepal</li>
+            <li className="flex gap-3"><Phone size={18} className="shrink-0 text-accent-400" /> <a href="tel:+9779813959085" className="transition-colors hover:text-accent-400">+977 9813959085</a></li>
+            <li className="flex gap-3"><Mail size={18} className="shrink-0 text-accent-400" /> <a href="mailto:promechsolutionhq@gmail.com" className="break-all transition-colors hover:text-accent-400">promechsolutionhq@gmail.com</a></li>
+            <li className="flex gap-3"><Clock size={18} className="shrink-0 text-accent-400" /> Sun - Fri, 9:00 AM - 6:00 PM</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-ink-900">
+        <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-xs sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} ProMech Solutions. All rights reserved.</p>
+          <div className="flex items-center gap-3">
+            <span>Secure payments:</span>
+            <span className="rounded bg-[#5c2d91] px-2 py-1 font-bold text-white">Khalti</span>
+            <span className="rounded bg-ink-800 px-2 py-1 font-semibold text-white">Cash on Delivery</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
