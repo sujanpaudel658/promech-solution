@@ -22,6 +22,7 @@ import orderRoutes from './routes/order.routes.js';
 import cartRoutes from './routes/cart.routes.js';
 import userRoutes from './routes/user.routes.js';
 import miscRoutes from './routes/misc.routes.js';
+import chatRoutes from './routes/chat.routes.js';
 import { bootstrapDatabase } from './utils/seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -71,6 +72,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/chat', chatRoutes);
 app.use('/api', miscRoutes);
 
 // In production the API can also serve the built frontend.

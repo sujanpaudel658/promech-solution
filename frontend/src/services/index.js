@@ -77,3 +77,13 @@ export const uploadService = {
 export const newsletterService = {
   subscribe: (email) => data(api.post('/newsletter', { email })),
 };
+
+export const chatService = {
+  unread: () => data(api.get('/chat/unread')),
+  mine: () => data(api.get('/chat/mine')),
+  markMineRead: () => data(api.put('/chat/mine/read')),
+  send: (payload) => data(api.post('/chat/messages', payload)),
+  listConversations: () => data(api.get('/chat/conversations')),
+  getConversation: (id) => data(api.get(`/chat/conversations/${id}`)),
+  markConversationRead: (id) => data(api.put(`/chat/conversations/${id}/read`)),
+};

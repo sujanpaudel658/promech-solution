@@ -117,11 +117,11 @@ export default function Home() {
                 ProMech <span className="text-accent-400">Solutions</span>
               </p>
             </div>
-            <h1 className="mt-7 text-[2.15rem] leading-[1.08] font-extrabold sm:mt-8 sm:text-5xl md:text-[3.35rem] lg:text-[3.6rem]">
+            <h1 className="mt-7 text-[2.05rem] leading-[1.12] font-bold text-white sm:mt-8 sm:text-4xl md:text-5xl lg:text-[3.25rem]">
               Secure your space.<br />
               <span className="text-accent-400">Power your tech.</span>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-ink-200 sm:text-lg">
+            <p className="mt-5 max-w-md text-[0.95rem] font-medium leading-relaxed text-ink-200 sm:text-base">
               Genuine cameras, audio and accessories for phones, computers and laptops — delivered across Nepal.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

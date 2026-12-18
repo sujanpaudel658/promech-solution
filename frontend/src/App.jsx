@@ -37,6 +37,7 @@ const AdminOrderDetails = lazy(() => import('./admin/OrderDetails'));
 const Customers = lazy(() => import('./admin/Customers'));
 const CustomerDetails = lazy(() => import('./admin/CustomerDetails'));
 const Inventory = lazy(() => import('./admin/Inventory'));
+const AdminChat = lazy(() => import('./admin/Chat'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -90,6 +91,7 @@ export default function App() {
           <Route path="admin" element={<AdminRoute />}>
             <Route element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
+              <Route path="chat" element={<AdminChat />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="products/new" element={<ProductForm />} />
               <Route path="products/:id/edit" element={<ProductForm />} />

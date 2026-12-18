@@ -138,9 +138,9 @@ export function SectionHeading({ eyebrow, title, subtitle, action, center = fals
   return (
     <div className={`mb-8 flex flex-col gap-4 sm:mb-10 ${center ? 'items-center text-center' : 'sm:flex-row sm:items-end sm:justify-between'}`}>
       <div className={center ? 'max-w-2xl' : 'max-w-2xl'}>
-        {eyebrow && <p className="mb-2 text-[11px] font-bold tracking-[0.28em] text-accent-600 uppercase sm:text-xs">{eyebrow}</p>}
-        <h2 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl md:text-[2.05rem]">{title}</h2>
-        {subtitle && <p className="mt-2 text-sm leading-relaxed text-ink-500 sm:text-base">{subtitle}</p>}
+        {eyebrow && <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-accent-600 uppercase">{eyebrow}</p>}
+        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{title}</h2>
+        {subtitle && <p className="mt-2 text-sm font-medium leading-relaxed text-ink-500 sm:text-[0.95rem]">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

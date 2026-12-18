@@ -7,10 +7,7 @@ const SocketContext = createContext(null);
 
 /**
  * One Socket.IO connection per browser session.
- * - Everyone (including visitors) hears "catalog:changed" when products,
- *   categories or stock levels change, so pages refresh without a reload.
- * - Admins are also notified about new orders and new customers.
- * - Customers are notified when their own orders change status.
+ * Forwards catalog, order, and live-chat events to page subscribers.
  */
 export function SocketProvider({ children }) {
   const { user } = useAuth();
@@ -21,6 +18,8 @@ export function SocketProvider({ children }) {
     const emit = (event, payload) => listeners.current.forEach((fn) => fn(event, payload));
 
     socket.on('catalog:changed', (p) => emit('catalog:changed', p));
+    socket.on('chat:message', (p) => emit('chat:message', p));
+    socket.on('chat:read', (p) => emit('chat:read', p));
 
     if (user?.role === 'admin') {
       socket.on('order:new', (o) => {
@@ -29,10 +28,20 @@ export function SocketProvider({ children }) {
       });
       socket.on('order:updated', (o) => emit('order:updated', o));
       socket.on('customer:new', (c) => emit('customer:new', c));
+      socket.on('chat:message', (p) => {
+        if (p?.message?.senderRole === 'customer') {
+          toast(`New chat from customer`, { icon: '💬', duration: 5000 });
+        }
+      });
     } else if (user) {
       socket.on('order:status', (o) => {
         toast(`Order ${o.orderId} is now ${o.orderStatus}`, { icon: '📦', duration: 6000 });
         emit('order:status', o);
+      });
+      socket.on('chat:message', (p) => {
+        if (p?.message?.senderRole === 'admin') {
+          toast(`New reply from ProMech support`, { icon: '💬', duration: 5000 });
+        }
       });
     }
     return () => {
