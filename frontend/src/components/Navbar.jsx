@@ -40,10 +40,10 @@ export function SearchBox({ className = '', onDone }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search cameras, headphones, chargers..."
-        className="input rounded-full !py-2.5 pr-12 pl-4"
+        className="input !rounded-xl !py-2.5 pr-12 pl-4"
         aria-label="Search products"
       />
-      <button type="submit" className="absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-accent-500 text-white transition hover:bg-accent-600" aria-label="Search">
+      <button type="submit" className="absolute top-1/2 right-1.5 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg bg-accent-500 text-white transition hover:bg-accent-600" aria-label="Search">
         <Search size={15} />
       </button>
     </form>
@@ -64,7 +64,7 @@ function AccountMenu() {
 
   if (!user) {
     return (
-      <Link to="/login" className="btn-ghost hidden !px-3 sm:inline-flex">
+      <Link to="/login" className="btn-ghost hidden !px-3 sm:inline-flex !rounded-xl">
         <User size={18} /> Sign in
       </Link>
     );
@@ -78,16 +78,16 @@ function AccountMenu() {
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition hover:bg-slate-100" aria-expanded={open}>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 text-sm font-semibold text-white">{user.name[0]?.toUpperCase()}</span>
-        <span className="hidden max-w-[7rem] truncate text-sm font-medium text-slate-700 lg:block">{user.name.split(' ')[0]}</span>
-        <ChevronDown size={14} className="hidden text-slate-400 lg:block" />
+      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-xl py-1 pr-2 pl-1 transition hover:bg-ink-100" aria-expanded={open}>
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink-900 text-sm font-semibold text-white">{user.name[0]?.toUpperCase()}</span>
+        <span className="hidden max-w-[7rem] truncate text-sm font-semibold text-ink-700 lg:block">{user.name.split(' ')[0]}</span>
+        <ChevronDown size={14} className="hidden text-ink-400 lg:block" />
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-slate-100 bg-white py-1 shadow-xl animate-fade-in">
-          <div className="border-b border-slate-100 px-4 py-3">
+        <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-ink-200/80 bg-surface-elevated py-1 shadow-[0_16px_40px_rgba(20,20,22,0.12)] animate-fade-in">
+          <div className="border-b border-ink-100 px-4 py-3">
             <p className="truncate text-sm font-semibold text-ink-900">{user.name}</p>
-            <p className="truncate text-xs text-slate-500">{user.email}</p>
+            <p className="truncate text-xs text-ink-500">{user.email}</p>
           </div>
           {isAdmin ? (
             <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-slate-50">
@@ -138,8 +138,8 @@ export default function Navbar() {
   };
 
   const linkClass = (link) => ({ isActive }) =>
-    `relative px-1 py-2 text-sm font-medium transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-accent-500 after:transition-all ${
-      isLinkActive(link, isActive) ? 'text-ink-900 after:w-full' : 'text-slate-600 after:w-0 hover:text-ink-900 hover:after:w-full'
+    `relative px-1 py-2 text-sm font-semibold tracking-tight transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-accent-500 after:transition-all ${
+      isLinkActive(link, isActive) ? 'text-ink-900 after:w-full' : 'text-ink-500 after:w-0 hover:text-ink-900 hover:after:w-full'
     }`;
 
   return (
@@ -154,42 +154,42 @@ export default function Navbar() {
         </div>
       </div>
 
-      <nav className={`border-b bg-white/95 backdrop-blur transition-shadow ${scrolled ? 'border-transparent shadow-md' : 'border-slate-200'}`}>
-        <div className="container-x flex h-16 items-center gap-6 lg:h-20">
-          <Logo className="h-11 lg:h-14" />
-          <div className="hidden items-center gap-6 lg:flex">
+      <nav className={`border-b bg-surface-elevated/90 backdrop-blur-md transition-[box-shadow,border-color] ${scrolled ? 'border-transparent shadow-[0_8px_30px_rgba(20,20,22,0.06)]' : 'border-ink-200/80'}`}>
+        <div className="container-x flex h-[3.75rem] items-center gap-4 md:h-16 lg:h-[4.5rem] lg:gap-8">
+          <Logo className="h-10 sm:h-11 lg:h-14" />
+          <div className="hidden items-center gap-7 lg:flex">
             {LINKS.map((l) => (
               <NavLink key={l.label} to={l.to} end={l.end} className={linkClass(l)}>
                 {l.label}
               </NavLink>
             ))}
           </div>
-          <SearchBox className="ml-auto hidden w-full max-w-sm md:block" />
+          <SearchBox className="ml-auto hidden w-full max-w-xs md:block lg:max-w-sm" />
 
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="ml-auto flex items-center gap-0.5 md:ml-0 md:gap-1">
             {user?.role !== 'admin' && (
-              <Link to="/cart" className="relative grid h-10 w-10 place-items-center rounded-full text-slate-700 transition hover:bg-slate-100" aria-label="Cart">
-                <ShoppingCart size={21} />
+              <Link to="/cart" className="relative grid h-10 w-10 place-items-center rounded-xl text-ink-700 transition hover:bg-ink-100" aria-label="Cart">
+                <ShoppingCart size={20} />
                 {itemCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  <span className="absolute top-1 right-1 grid h-4.5 min-w-4.5 place-items-center rounded-md bg-accent-500 px-1 text-[10px] font-bold text-white">
                     {itemCount > 99 ? '99+' : itemCount}
                   </span>
                 )}
               </Link>
             )}
             <AccountMenu />
-            <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-slate-100 lg:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Toggle menu">
+            <button className="grid h-10 w-10 place-items-center rounded-xl text-ink-800 hover:bg-ink-100 lg:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Toggle menu">
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-slate-100 bg-white lg:hidden animate-fade-in">
+          <div className="border-t border-ink-100 bg-surface-elevated lg:hidden animate-fade-in">
             <div className="container-x space-y-1 py-4">
               <SearchBox className="mb-3 md:hidden" />
               {LINKS.map((l) => (
-                <NavLink key={l.label} to={l.to} end={l.end} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-sm font-medium ${isLinkActive(l, isActive) ? 'bg-ink-50 text-ink-900' : 'text-slate-600 hover:bg-slate-50'}`}>
+                <NavLink key={l.label} to={l.to} end={l.end} className={({ isActive }) => `block rounded-xl px-3 py-3 text-sm font-semibold ${isLinkActive(l, isActive) ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-ink-100'}`}>
                   {l.label}
                 </NavLink>
               ))}

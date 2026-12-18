@@ -21,16 +21,16 @@ export default function Footer() {
   const link = 'text-sm text-ink-200 transition-colors hover:text-accent-400';
 
   return (
-    <footer className="mt-auto bg-ink-950 text-ink-200">
-      <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <Logo light className="h-14" />
-          <p className="mt-5 text-sm leading-relaxed">
-            ProMech Solutions brings you genuine CCTV and security cameras, headphones, keyboards and accessories for your phone, computer and laptop, delivered across Nepal.
+    <footer className="mt-auto border-t border-ink-900 bg-ink-950 text-ink-200">
+      <div className="container-x grid gap-10 py-12 sm:grid-cols-2 sm:py-16 lg:grid-cols-4 lg:gap-12">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Logo light className="h-12 sm:h-14" />
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-300">
+            Genuine CCTV and security cameras, headphones, keyboards and accessories for your phone, computer and laptop — delivered across Nepal.
           </p>
-          <div className="mt-5 flex gap-2">
+          <div className="mt-6 flex gap-2">
             {[Facebook, Instagram, Linkedin, Youtube].map((Icon, i) => (
-              <a key={i} href="#" className="grid h-9 w-9 place-items-center rounded-lg bg-ink-900 transition hover:bg-accent-500 hover:text-white" aria-label="Social link">
+              <a key={i} href="#" className="grid h-10 w-10 place-items-center rounded-xl bg-ink-900 text-ink-200 transition hover:bg-accent-500 hover:text-white" aria-label="Social link">
                 <Icon size={16} />
               </a>
             ))}
