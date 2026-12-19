@@ -5,6 +5,10 @@ import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { escapeRegex, generateOrderId, toPositiveInt } from '../utils/helpers.js';
 import { buildOrderItems, releaseStock, reserveStock, restoreOrderStock } from '../services/order.service.js';
+import { consumeCoupon, quoteCoupon } from '../services/coupon.service.js';
+import { calculateTotals } from '../utils/pricing.js';
+import { normalizeNepalPhone } from '../utils/nepal.js';
+import User from '../models/User.js';
 import { initiatePayment, isKhaltiConfigured } from '../services/khalti.service.js';
 import { sendOrderConfirmation, sendOrderStatusUpdate } from '../services/email.service.js';
 import { emitToAdmins, emitToUser } from '../services/socket.service.js';
@@ -41,7 +45,7 @@ const findOrderByParam = (param) => {
 };
 
 export const createOrder = asyncHandler(async (req, res) => {
-  const { shippingAddress, paymentMethod, fromCart } = req.body;
+  const { shippingAddress, paymentMethod, fromCart, couponCode } = req.body;
 
   if (paymentMethod === 'KHALTI' && !isKhaltiConfigured()) {
     throw new ApiError(503, 'Khalti payment is currently unavailable. Please choose Cash on Delivery.');
@@ -53,7 +57,10 @@ export const createOrder = asyncHandler(async (req, res) => {
     rawItems = (cart?.items || []).map((i) => ({ product: i.product, quantity: i.quantity }));
   }
 
-  const { items, subtotal, deliveryCharge, totalAmount } = await buildOrderItems(rawItems);
+  const built = await buildOrderItems(rawItems);
+  const { items, subtotal } = built;
+  const { coupon, discount } = await quoteCoupon(couponCode, subtotal);
+  const { deliveryCharge, totalAmount } = calculateTotals(subtotal, discount);
   await reserveStock(items);
 
   let order;
@@ -65,15 +72,20 @@ export const createOrder = asyncHandler(async (req, res) => {
       shippingAddress: {
         fullName: shippingAddress.fullName,
         email: shippingAddress.email,
-        phone: shippingAddress.phone,
+        phone: normalizeNepalPhone(shippingAddress.phone),
         address: shippingAddress.address,
         city: shippingAddress.city,
+        district: shippingAddress.district,
+        province: shippingAddress.province,
         notes: shippingAddress.notes || '',
       },
       subtotal,
+      discount,
+      couponCode: coupon?.code || '',
       deliveryCharge,
       totalAmount,
       paymentMethod,
+      acceptedTermsAt: new Date(),
       fromCart: Boolean(fromCart),
       statusHistory: [{ status: 'Pending', note: 'Order placed' }],
     });
@@ -82,7 +94,28 @@ export const createOrder = asyncHandler(async (req, res) => {
     throw err;
   }
 
+  await User.updateOne(
+    { _id: req.user._id },
+    {
+      $set: {
+        phone: order.shippingAddress.phone,
+        address: {
+          street: order.shippingAddress.address,
+          city: order.shippingAddress.city,
+          district: order.shippingAddress.district,
+          province: order.shippingAddress.province,
+          postalCode: req.user.address?.postalCode || '',
+        },
+      },
+    },
+  );
+
   if (paymentMethod === 'COD') {
+    try {
+      await consumeCoupon(coupon);
+    } catch (err) {
+      console.error('[coupon] Could not record coupon use:', err.message);
+    }
     await clearPurchasedFromCart(order);
     notifyNewOrder(order);
     return res.status(201).json({ success: true, order, message: 'Order placed successfully' });

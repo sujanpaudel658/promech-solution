@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Wallet, XCircle } from 'lucide-react';
+import { ArrowLeft, FileText, Wallet, XCircle } from 'lucide-react';
+import { returnService } from '../services';
 import { OrderItems, OrderMeta, OrderTotals, OrderTracker } from '../components/OrderSummaryCard';
 import { ConfirmDialog, EmptyState, PageLoader, Spinner, StatusBadge } from '../components/ui';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -16,6 +17,7 @@ export default function OrderDetails() {
   const [loading, setLoading] = useState(true);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [returnReason, setReturnReason] = useState('');
   useDocumentTitle(order ? `Order ${order.orderId}` : 'Order');
 
   const load = useCallback(() => {
@@ -72,6 +74,7 @@ export default function OrderDetails() {
         <div className="flex flex-wrap gap-2">
           {canPay && <button onClick={pay} disabled={busy} className="btn-primary">{busy ? <Spinner size={16} /> : <Wallet size={16} />} Pay with Khalti</button>}
           {canCancel && <button onClick={() => setConfirmCancel(true)} className="btn-outline !text-red-600 hover:!border-red-600"><XCircle size={16} /> Cancel order</button>}
+          <Link to={`/account/orders/${order._id}/invoice`} className="btn-outline"><FileText size={16} /> View invoice</Link>
         </div>
       </div>
 
@@ -108,6 +111,30 @@ export default function OrderDetails() {
           )}
         </div>
       </div>
+
+      {order.orderStatus === 'Delivered' && (
+        <form
+          className="card space-y-3 p-6"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              const res = await returnService.create({ orderId: order._id, reason: returnReason });
+              toast.success(res.message);
+              setReturnReason('');
+            } catch (err) {
+              toast.error(getErrorMessage(err));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <h2 className="font-semibold text-ink-900">Request a return</h2>
+          <p className="text-sm text-slate-500">Available for 7 days after delivery. See the return policy for conditions.</p>
+          <textarea className="input min-h-24" value={returnReason} onChange={(e) => setReturnReason(e.target.value)} minLength={8} required placeholder="Why are you returning this order?" />
+          <button className="btn-primary" disabled={busy}>Submit return request</button>
+        </form>
+      )}
 
       <ConfirmDialog
         open={confirmCancel}

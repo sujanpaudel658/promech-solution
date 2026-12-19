@@ -7,6 +7,7 @@ const addressSchema = new mongoose.Schema(
   {
     street: { type: String, trim: true, maxlength: 200, default: '' },
     city: { type: String, trim: true, maxlength: 80, default: '' },
+    district: { type: String, trim: true, maxlength: 80, default: '' },
     province: { type: String, trim: true, maxlength: 80, default: '' },
     postalCode: { type: String, trim: true, maxlength: 20, default: '' },
   },

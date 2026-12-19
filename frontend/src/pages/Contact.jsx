@@ -1,19 +1,29 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
-import { FormField } from '../components/ui';
+import { FormField, Spinner } from '../components/ui';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { getErrorMessage } from '../services/api';
+import { enquiryService } from '../services';
+import { BUSINESS } from '../utils/business';
 
 export default function Contact() {
   useDocumentTitle('Contact us');
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [sending, setSending] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Enquiry from ${form.name}`);
-    const body = encodeURIComponent(`${form.message}\n\n${form.name} <${form.email}>`);
-    window.location.href = `mailto:promechsolutionhq@gmail.com?subject=${subject}&body=${body}`;
-    toast.success('Opening your email client...');
+    setSending(true);
+    try {
+      const res = await enquiryService.send(form);
+      toast.success(res.message);
+      setForm({ name: '', email: '', phone: '', message: '' });
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -28,7 +38,7 @@ export default function Contact() {
             [MapPin, 'Visit us', 'Dhalchen, Lalitpur, Nepal'],
             [Phone, 'Call us', '+977 9813959085', 'tel:+9779813959085'],
             [Mail, 'Email us', 'promechsolutionhq@gmail.com', 'mailto:promechsolutionhq@gmail.com'],
-            [Clock, 'Business hours', 'Sunday - Friday, 9:00 AM - 6:00 PM'],
+            [Clock, 'Business hours', BUSINESS.hours],
           ].map(([Icon, t, d, href]) => (
             <div key={t} className="card flex items-center gap-4 p-5">
               <div className="grid h-12 w-12 place-items-center rounded-xl bg-ink-900 text-accent-400"><Icon size={20} /></div>
@@ -48,8 +58,9 @@ export default function Contact() {
             <FormField label="Your name"><input required className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></FormField>
             <FormField label="Email"><input required type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></FormField>
           </div>
-          <FormField label="Message"><textarea required className="input min-h-36" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></FormField>
-          <button className="btn-primary"><Send size={16} /> Send message</button>
+          <FormField label="Mobile number (optional)"><input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="98XXXXXXXX" /></FormField>
+          <FormField label="Message"><textarea required minLength={10} className="input min-h-36" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></FormField>
+          <button className="btn-primary" disabled={sending}>{sending ? <Spinner size={16} /> : <Send size={16} />} Send message</button>
         </form>
       </div>
     </div>

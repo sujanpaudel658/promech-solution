@@ -15,6 +15,7 @@ export default function Profile() {
     phone: user.phone || '',
     street: user.address?.street || '',
     city: user.address?.city || '',
+    district: user.address?.district || '',
     province: user.address?.province || '',
     postalCode: user.address?.postalCode || '',
   });
@@ -30,7 +31,7 @@ export default function Profile() {
       const res = await authService.updateProfile({
         name: form.name,
         phone: form.phone,
-        address: { street: form.street, city: form.city, province: form.province, postalCode: form.postalCode },
+        address: { street: form.street, city: form.city, district: form.district, province: form.province, postalCode: form.postalCode },
       });
       setUser(res.user);
       toast.success('Profile updated');
@@ -56,6 +57,7 @@ export default function Profile() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><FormField label="Street address"><input className="input" value={form.street} onChange={set('street')} /></FormField></div>
             <FormField label="City"><input className="input" value={form.city} onChange={set('city')} /></FormField>
+            <FormField label="District"><input className="input" value={form.district} onChange={set('district')} /></FormField>
             <FormField label="Province"><input className="input" value={form.province} onChange={set('province')} /></FormField>
             <FormField label="Postal code"><input className="input" value={form.postalCode} onChange={set('postalCode')} /></FormField>
           </div>

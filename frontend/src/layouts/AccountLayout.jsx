@@ -1,10 +1,11 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { KeyRound, LayoutDashboard, LogOut, Package, UserCog } from 'lucide-react';
+import { KeyRound, LayoutDashboard, LogOut, Package, RotateCcw, UserCog } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const LINKS = [
   { to: '/account', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/account/orders', label: 'My orders', icon: Package },
+  { to: '/account/returns', label: 'Returns', icon: RotateCcw },
   { to: '/account/profile', label: 'Edit profile', icon: UserCog },
   { to: '/account/password', label: 'Change password', icon: KeyRound },
 ];

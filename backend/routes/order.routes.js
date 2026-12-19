@@ -31,11 +31,15 @@ router.post(
     body('shippingAddress.phone')
       .isString()
       .trim()
-      .matches(/^\+?[0-9\s-]{7,20}$/)
-      .withMessage('A valid phone number is required'),
+      .custom((value) => /^(?:\+?977[-\s]?)?(97|98)\d{8}$/.test(String(value).replace(/[\s-]/g, '')))
+      .withMessage('Enter a valid Nepal mobile number'),
     body('shippingAddress.address').isString().trim().isLength({ min: 5, max: 250 }).withMessage('Delivery address is required'),
     body('shippingAddress.city').isString().trim().isLength({ min: 2, max: 80 }).withMessage('City is required'),
+    body('shippingAddress.district').isString().trim().isLength({ min: 2, max: 80 }).withMessage('District is required'),
+    body('shippingAddress.province').isIn(['Koshi', 'Madhesh', 'Bagmati', 'Gandaki', 'Lumbini', 'Karnali', 'Sudurpashchim']).withMessage('Province is required'),
     body('shippingAddress.notes').optional().isString().trim().isLength({ max: 500 }),
+    body('couponCode').optional({ values: 'falsy' }).isString().trim().isLength({ min: 3, max: 24 }),
+    body('acceptedTerms').custom((value) => value === true || value === 'true').withMessage('Please accept the terms and return policy'),
   ]),
   createOrder,
 );

@@ -76,7 +76,7 @@ router.put(
     body('name').optional().isString().trim().isLength({ min: 2, max: 80 }).withMessage('Name must be 2-80 characters'),
     phoneRule(),
     body('address').optional().isObject().withMessage('Invalid address'),
-    body(['address.street', 'address.city', 'address.province', 'address.postalCode'])
+    body(['address.street', 'address.city', 'address.district', 'address.province', 'address.postalCode'])
       .optional()
       .isString()
       .trim()

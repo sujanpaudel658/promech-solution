@@ -8,16 +8,20 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { getErrorMessage } from '../services/api';
-import { orderService, paymentService, productService } from '../services';
+import { couponService, orderService, paymentService, productService } from '../services';
 import { calcDelivery, formatPrice } from '../utils/format';
+import { isNepalMobile, NEPAL_PROVINCES } from '../utils/business';
 
 const validate = (f) => {
   const e = {};
   if (f.fullName.trim().length < 2) e.fullName = 'Please enter your full name';
   if (!/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Please enter a valid email';
-  if (!/^\+?[0-9\s-]{7,20}$/.test(f.phone.trim())) e.phone = 'Please enter a valid phone number';
+  if (!isNepalMobile(f.phone)) e.phone = 'Enter a valid Nepal mobile number';
   if (f.address.trim().length < 5) e.address = 'Please enter your delivery address';
   if (f.city.trim().length < 2) e.city = 'Please enter your city';
+  if (f.district.trim().length < 2) e.district = 'Please enter your district';
+  if (!NEPAL_PROVINCES.includes(f.province)) e.province = 'Please choose your province';
+  if (!f.acceptedTerms) e.acceptedTerms = 'Please accept the terms and return policy';
   return e;
 };
 
@@ -56,8 +60,14 @@ export default function Checkout() {
     phone: user?.phone || '',
     address: user?.address?.street || '',
     city: user?.address?.city || '',
+    district: user?.address?.district || '',
+    province: user?.address?.province || '',
     notes: '',
+    acceptedTerms: false,
   });
+  const [couponCode, setCouponCode] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [couponBusy, setCouponBusy] = useState(false);
 
   useEffect(() => {
     paymentService.config().then((r) => setMethods(r.methods)).catch(() => {});
@@ -74,8 +84,9 @@ export default function Checkout() {
 
   const items = useMemo(() => (buyNowId ? (buyNowItem && buyNowItem.quantity > 0 ? [buyNowItem] : []) : cart.items), [buyNowId, buyNowItem, cart.items]);
   const subtotal = items.reduce((s, i) => s + i.product.finalPrice * i.quantity, 0);
-  const deliveryCharge = calcDelivery(subtotal);
-  const total = subtotal + deliveryCharge;
+  const payable = Math.max(0, subtotal - discount);
+  const deliveryCharge = calcDelivery(payable);
+  const total = payable + deliveryCharge;
 
   if (loadingBuyNow || (!buyNowId && cart.loading)) return <PageLoader />;
   if (!items.length) {
@@ -89,8 +100,30 @@ export default function Checkout() {
   }
 
   const set = (key) => (e) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
     if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
+  };
+
+  const applyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setCouponBusy(true);
+    try {
+      const res = await couponService.quote({
+        code: couponCode,
+        ...(buyNowId
+          ? { items: items.map((i) => ({ product: i.product._id, quantity: i.quantity })) }
+          : { fromCart: true }),
+      });
+      setDiscount(res.discount);
+      setCouponCode(res.code);
+      toast.success(`Coupon applied: ${formatPrice(res.discount)} off`);
+    } catch (err) {
+      setDiscount(0);
+      toast.error(getErrorMessage(err));
+    } finally {
+      setCouponBusy(false);
+    }
   };
 
   const placeOrder = async (e) => {
@@ -103,7 +136,18 @@ export default function Checkout() {
     try {
       const payload = {
         paymentMethod,
-        shippingAddress: form,
+        couponCode: discount ? couponCode : undefined,
+        acceptedTerms: form.acceptedTerms,
+        shippingAddress: {
+          fullName: form.fullName,
+          email: form.email,
+          phone: form.phone,
+          address: form.address,
+          city: form.city,
+          district: form.district,
+          province: form.province,
+          notes: form.notes,
+        },
         ...(buyNowId
           ? { items: items.map((i) => ({ product: i.product._id, quantity: i.quantity })) }
           : { fromCart: true }),
@@ -146,6 +190,15 @@ export default function Checkout() {
               <FormField label="City *" error={errors.city}>
                 <input className="input" value={form.city} onChange={set('city')} autoComplete="address-level2" />
               </FormField>
+              <FormField label="District *" error={errors.district}>
+                <input className="input" value={form.district} onChange={set('district')} />
+              </FormField>
+              <FormField label="Province *" error={errors.province}>
+                <select className="input" value={form.province} onChange={set('province')}>
+                  <option value="">Select province</option>
+                  {NEPAL_PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </FormField>
               <div className="sm:col-span-2">
                 <FormField label="Delivery address *" error={errors.address}>
                   <input className="input" value={form.address} onChange={set('address')} placeholder="Street, tole, ward no., landmark" autoComplete="street-address" />
@@ -166,6 +219,14 @@ export default function Checkout() {
               <PaymentOption value="KHALTI" selected={paymentMethod} onSelect={setPaymentMethod} icon={Wallet} title="Khalti" text="Pay securely with your Khalti wallet." disabled={!methods.KHALTI} />
             </div>
           </section>
+
+          <label className="card flex items-start gap-3 p-5 text-sm text-slate-600">
+            <input type="checkbox" className="mt-1 accent-accent-500" checked={form.acceptedTerms} onChange={set('acceptedTerms')} />
+            <span>
+              I agree to the <a href="/terms" className="font-semibold text-accent-600">terms</a>, <a href="/returns" className="font-semibold text-accent-600">return policy</a> and <a href="/privacy" className="font-semibold text-accent-600">privacy policy</a>.
+              {errors.acceptedTerms && <span className="mt-1 block text-red-600">{errors.acceptedTerms}</span>}
+            </span>
+          </label>
         </div>
 
         <aside>
@@ -186,8 +247,13 @@ export default function Checkout() {
                 </li>
               ))}
             </ul>
+            <div className="mt-5 flex gap-2 border-t border-slate-200 pt-5">
+              <input className="input" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} placeholder="Coupon code" />
+              <button type="button" className="btn-outline shrink-0" onClick={applyCoupon} disabled={couponBusy}>{couponBusy ? <Spinner size={16} /> : 'Apply'}</button>
+            </div>
             <dl className="mt-5 space-y-3 border-t border-slate-200 pt-5 text-sm">
               <div className="flex justify-between"><dt className="text-slate-500">Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
+              {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount</dt><dd>-{formatPrice(discount)}</dd></div>}
               <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd>{deliveryCharge === 0 ? <span className="text-emerald-600">Free</span> : formatPrice(deliveryCharge)}</dd></div>
               <div className="flex justify-between border-t border-slate-200 pt-3 text-base"><dt className="font-semibold text-ink-900">Total payment</dt><dd className="font-bold text-ink-900">{formatPrice(total)}</dd></div>
             </dl>

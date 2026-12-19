@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import ChatWidget from '../components/ChatWidget';
+import CookieNotice from '../components/CookieNotice';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 
@@ -12,6 +13,7 @@ export default function MainLayout() {
       </main>
       <Footer />
       <ChatWidget />
+      <CookieNotice />
     </div>
   );
 }

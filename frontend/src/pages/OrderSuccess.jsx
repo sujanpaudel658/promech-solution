@@ -48,6 +48,7 @@ export default function OrderSuccess() {
 
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Link to={`/account/orders/${order._id}`} className="btn-ink"><Package size={18} /> Track order</Link>
+        <Link to={`/account/orders/${order._id}/invoice`} className="btn-outline">View invoice</Link>
         <Link to="/products" className="btn-outline">Continue shopping</Link>
       </div>
     </div>

@@ -23,6 +23,8 @@ import cartRoutes from './routes/cart.routes.js';
 import userRoutes from './routes/user.routes.js';
 import miscRoutes from './routes/misc.routes.js';
 import chatRoutes from './routes/chat.routes.js';
+import commerceRoutes from './routes/commerce.routes.js';
+import Product from './models/Product.js';
 import { bootstrapDatabase } from './utils/seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,7 +39,7 @@ app.use(
       directives: {
         'img-src': ["'self'", 'data:', 'blob:', 'https:'],
         'script-src': ["'self'", 'https://accounts.google.com'],
-        'frame-src': ["'self'", 'https://accounts.google.com'],
+        'frame-src': ["'self'", 'https://accounts.google.com', 'https://www.google.com', 'https://maps.google.com'],
         'connect-src': ["'self'", 'ws:', 'wss:', 'https://accounts.google.com'],
         'font-src': ["'self'", 'https:', 'data:'],
         'style-src': ["'self'", "'unsafe-inline'", 'https:'],
@@ -75,7 +77,28 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api', commerceRoutes);
 app.use('/api', miscRoutes);
+
+app.get('/robots.txt', (req, res) => {
+  const base = `${req.protocol}://${req.get('host')}`;
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /account\nDisallow: /checkout\nSitemap: ${base}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', async (req, res, next) => {
+  try {
+    const base = `${req.protocol}://${req.get('host')}`;
+    const pages = ['', '/products', '/cctv', '/about', '/contact', '/faq', '/privacy', '/terms', '/returns', '/shipping', '/warranty', '/track-order'];
+    const products = await Product.find({ isActive: true }).select('slug updatedAt').lean();
+    const urls = [
+      ...pages.map((p) => `<url><loc>${base}${p || '/'}</loc></url>`),
+      ...products.map((p) => `<url><loc>${base}/products/${p.slug}</loc><lastmod>${new Date(p.updatedAt).toISOString()}</lastmod></url>`),
+    ];
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // In production the API can also serve the built frontend.
 if (env.isProd) {

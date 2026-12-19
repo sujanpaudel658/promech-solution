@@ -13,6 +13,10 @@ import {
   Users,
   Warehouse,
   X,
+  TicketPercent,
+  Star,
+  RotateCcw,
+  Inbox,
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +29,10 @@ const NAV = [
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/inventory', label: 'Inventory', icon: Warehouse },
+  { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent },
+  { to: '/admin/reviews', label: 'Reviews', icon: Star },
+  { to: '/admin/returns', label: 'Returns', icon: RotateCcw },
+  { to: '/admin/inbox', label: 'Inbox', icon: Inbox },
 ];
 
 export default function AdminLayout() {

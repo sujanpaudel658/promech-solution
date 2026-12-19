@@ -49,6 +49,45 @@ export const orderService = {
   cancel: (id, reason) => data(api.put(`/orders/${id}/cancel`, { reason })),
   list: (params) => data(api.get('/orders', { params })),
   updateStatus: (id, status, note) => data(api.put(`/orders/${id}/status`, { status, note })),
+  track: (payload) => data(api.post('/orders/track', payload)),
+};
+
+export const couponService = {
+  quote: (payload) => data(api.post('/coupons/quote', payload)),
+};
+
+export const wishlistService = {
+  list: () => data(api.get('/wishlist')),
+  add: (productId) => data(api.post('/wishlist', { productId })),
+  remove: (productId) => data(api.delete(`/wishlist/${productId}`)),
+};
+
+export const reviewService = {
+  forProduct: (productId) => data(api.get(`/reviews/product/${productId}`)),
+  create: (payload) => data(api.post('/reviews', payload)),
+};
+
+export const returnService = {
+  create: (payload) => data(api.post('/returns', payload)),
+  mine: () => data(api.get('/returns/mine')),
+};
+
+export const enquiryService = {
+  send: (payload) => data(api.post('/enquiries', payload)),
+};
+
+export const commerceAdminService = {
+  coupons: () => data(api.get('/admin/coupons')),
+  createCoupon: (payload) => data(api.post('/admin/coupons', payload)),
+  updateCoupon: (id, payload) => data(api.put(`/admin/coupons/${id}`, payload)),
+  deleteCoupon: (id) => data(api.delete(`/admin/coupons/${id}`)),
+  reviews: () => data(api.get('/admin/reviews')),
+  reviewStatus: (id, status) => data(api.put(`/admin/reviews/${id}`, { status })),
+  returns: () => data(api.get('/admin/returns')),
+  updateReturn: (id, payload) => data(api.put(`/admin/returns/${id}`, payload)),
+  enquiries: () => data(api.get('/admin/enquiries')),
+  markEnquiry: (id) => data(api.put(`/admin/enquiries/${id}`)),
+  subscribers: () => data(api.get('/admin/subscribers')),
 };
 
 export const paymentService = {

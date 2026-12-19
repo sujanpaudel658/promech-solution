@@ -67,6 +67,15 @@ export const verifyKhalti = asyncHandler(async (req, res) => {
     );
 
     if (claimed) {
+      if (claimed.couponCode) {
+        try {
+          const Coupon = (await import('../models/Coupon.js')).default;
+          const coupon = await Coupon.findOne({ code: claimed.couponCode });
+          if (coupon) await (await import('../services/coupon.service.js')).consumeCoupon(coupon);
+        } catch (err) {
+          console.error('[coupon] Could not record coupon use:', err.message);
+        }
+      }
       await clearPurchasedFromCart(claimed);
       notifyNewOrder(claimed);
       return res.json({ success: true, status: 'Completed', order: claimed });

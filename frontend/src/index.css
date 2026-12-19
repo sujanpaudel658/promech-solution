@@ -140,6 +140,10 @@
 .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: #cfcfd5; border-radius: 9999px; }
 
+@media print {
+  header, footer, .no-print { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-delay-1, .reveal-delay-2, .reveal-delay-3,
   .animate-fade-up, .animate-fade-in, .animate-float, .animate-rise {

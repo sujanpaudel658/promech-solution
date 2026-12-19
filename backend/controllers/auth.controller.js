@@ -127,6 +127,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
     user.address = {
       street: address.street ?? user.address?.street ?? '',
       city: address.city ?? user.address?.city ?? '',
+      district: address.district ?? user.address?.district ?? '',
       province: address.province ?? user.address?.province ?? '',
       postalCode: address.postalCode ?? user.address?.postalCode ?? '',
     };

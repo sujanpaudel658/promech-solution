@@ -9,6 +9,7 @@ import {
   Package,
   Phone,
   Search,
+  Heart,
   ShoppingCart,
   Truck,
   User,
@@ -21,6 +22,7 @@ import Logo from './Logo';
 const LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/products', label: 'Shop' },
+  { to: '/cctv', label: 'CCTV Cameras' },
   { to: '/products?onSale=true', label: 'Offers' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
@@ -64,7 +66,7 @@ function AccountMenu() {
 
   if (!user) {
     return (
-      <Link to="/login" className="btn-ghost hidden !px-3 sm:inline-flex !rounded-xl">
+      <Link to="/login" className="btn-ghost hidden !px-3 whitespace-nowrap sm:inline-flex !rounded-xl">
         <User size={18} /> Sign in
       </Link>
     );
@@ -138,7 +140,7 @@ export default function Navbar() {
   };
 
   const linkClass = (link) => ({ isActive }) =>
-    `relative px-1 py-2 text-sm font-semibold tracking-tight transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-accent-500 after:transition-all ${
+    `relative whitespace-nowrap px-1 py-2 text-sm font-semibold tracking-tight transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-accent-500 after:transition-all ${
       isLinkActive(link, isActive) ? 'text-ink-900 after:w-full' : 'text-ink-500 after:w-0 hover:text-ink-900 hover:after:w-full'
     }`;
 
@@ -157,16 +159,21 @@ export default function Navbar() {
       <nav className={`border-b bg-surface-elevated/90 backdrop-blur-md transition-[box-shadow,border-color] ${scrolled ? 'border-transparent shadow-[0_8px_30px_rgba(20,20,22,0.06)]' : 'border-ink-200/80'}`}>
         <div className="container-x flex h-[3.75rem] items-center gap-4 md:h-16 lg:h-[4.5rem] lg:gap-8">
           <Logo className="h-10 sm:h-11 lg:h-14" />
-          <div className="hidden items-center gap-7 lg:flex">
+          <div className="hidden items-center gap-4 xl:gap-6 lg:flex">
             {LINKS.map((l) => (
               <NavLink key={l.label} to={l.to} end={l.end} className={linkClass(l)}>
                 {l.label}
               </NavLink>
             ))}
           </div>
-          <SearchBox className="ml-auto hidden w-full max-w-xs md:block lg:max-w-sm" />
+          <SearchBox className="ml-auto hidden w-full max-w-[12rem] md:block lg:max-w-[14rem] xl:max-w-xs" />
 
           <div className="ml-auto flex items-center gap-0.5 md:ml-0 md:gap-1">
+            {user?.role !== 'admin' && (
+              <Link to={user ? '/wishlist' : '/login'} className="grid h-10 w-10 place-items-center rounded-xl text-ink-700 transition hover:bg-ink-100" aria-label="Wishlist">
+                <Heart size={20} />
+              </Link>
+            )}
             {user?.role !== 'admin' && (
               <Link to="/cart" className="relative grid h-10 w-10 place-items-center rounded-xl text-ink-700 transition hover:bg-ink-100" aria-label="Cart">
                 <ShoppingCart size={20} />

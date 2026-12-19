@@ -4,8 +4,11 @@ import toast from 'react-hot-toast';
 import {
   ArrowRight,
   BadgeCheck,
+  Clock,
   Headphones,
+  MapPin,
   PackageOpen,
+  Phone,
   RotateCcw,
   ShieldCheck,
   Tag,
@@ -19,6 +22,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 import useLiveUpdates, { CATALOG_EVENTS } from '../hooks/useLiveUpdates';
 import { getErrorMessage } from '../services/api';
 import { categoryService, newsletterService, productService } from '../services';
+import { BUSINESS } from '../utils/business';
 
 function ProductRow({ products, loading, count = 4 }) {
   return (
@@ -369,6 +373,61 @@ export default function Home() {
               {subscribing && <Spinner size={16} />} Subscribe
             </button>
           </form>
+        </div>
+      </section>
+
+      <section className="border-t border-ink-200/70 bg-white py-14 sm:py-20">
+        <div className="container-x">
+          <SectionHeading
+            eyebrow="Visit us"
+            title="Find ProMech Solutions"
+            subtitle={`Dhalchen, Lalitpur — open ${BUSINESS.hours}.`}
+          />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:items-stretch">
+            <div className="card flex flex-col justify-between p-6 sm:p-8">
+              <div className="space-y-5">
+                <div className="flex gap-3">
+                  <MapPin size={20} className="mt-0.5 shrink-0 text-accent-500" />
+                  <div>
+                    <p className="font-semibold text-ink-900">Store address</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-500">Dhalchen, Lalitpur, Nepal</p>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <Phone size={20} className="mt-0.5 shrink-0 text-accent-500" />
+                  <div>
+                    <p className="font-semibold text-ink-900">Call the store</p>
+                    <a href="tel:+9779813959085" className="mt-1 block text-sm text-ink-500 hover:text-accent-600">+977 9813959085</a>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <Clock size={20} className="mt-0.5 shrink-0 text-accent-500" />
+                  <div>
+                    <p className="font-semibold text-ink-900">Business hours</p>
+                    <p className="mt-1 text-sm text-ink-500">{BUSINESS.hours}</p>
+                  </div>
+                </div>
+              </div>
+              <a
+                href="https://www.google.com/maps/place/ProMech+Solutions/@27.6690595,85.3266192,17z/data=!3m1!4b1!4m6!3m5!1s0x39eb19bf64aa4a11:0xda6ac1548478bec4!8m2!3d27.6690595!4d85.3291941!16s%2Fg%2F11_0qfj8dt"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary mt-8 w-full sm:w-auto"
+              >
+                Open in Google Maps
+              </a>
+            </div>
+            <div className="card min-h-[320px] overflow-hidden sm:min-h-[420px]">
+              <iframe
+                title="ProMech Solutions on Google Maps"
+                src="https://maps.google.com/maps?q=ProMech+Solutions&ll=27.6690595,85.3291941&z=17&hl=en&output=embed"
+                className="h-full min-h-[320px] w-full border-0 sm:min-h-[420px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+          </div>
         </div>
       </section>
     </>

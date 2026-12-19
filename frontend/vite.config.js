@@ -12,6 +12,8 @@ export default defineConfig({
       '/api': { target: API, changeOrigin: true },
       '/uploads': { target: API, changeOrigin: true },
       '/socket.io': { target: API, ws: true, changeOrigin: true },
+      '/sitemap.xml': { target: API, changeOrigin: true },
+      '/robots.txt': { target: API, changeOrigin: true },
     },
   },
 });

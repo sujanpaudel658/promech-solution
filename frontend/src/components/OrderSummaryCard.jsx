@@ -23,6 +23,7 @@ export function OrderTotals({ order }) {
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex justify-between"><dt className="text-slate-500">Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
+      {order.discount > 0 && <div className="flex justify-between"><dt className="text-slate-500">Discount{order.couponCode ? ` (${order.couponCode})` : ''}</dt><dd>-{formatPrice(order.discount)}</dd></div>}
       <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd>{order.deliveryCharge ? formatPrice(order.deliveryCharge) : 'Free'}</dd></div>
       <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-ink-900"><dt>Total</dt><dd>{formatPrice(order.totalAmount)}</dd></div>
     </dl>
@@ -74,7 +75,7 @@ export function OrderMeta({ order }) {
       <div className="sm:col-span-2">
         <p className="text-slate-500">Delivery to</p>
         <p className="font-medium text-ink-900">{order.shippingAddress.fullName} · {order.shippingAddress.phone}</p>
-        <p className="text-slate-600">{order.shippingAddress.address}, {order.shippingAddress.city}</p>
+        <p className="text-slate-600">{[order.shippingAddress.address, order.shippingAddress.city, order.shippingAddress.district, order.shippingAddress.province].filter(Boolean).join(', ')}</p>
         <p className="text-slate-600">{order.shippingAddress.email}</p>
         {order.shippingAddress.notes && <p className="mt-1 text-xs text-slate-500 italic">Note: {order.shippingAddress.notes}</p>}
       </div>

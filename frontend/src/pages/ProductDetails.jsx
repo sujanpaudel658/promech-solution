@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, RotateCcw, ShieldCheck, ShoppingCart, Truck, XCircle, Zap } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Heart, RotateCcw, ShieldCheck, ShoppingCart, Truck, XCircle, Zap } from 'lucide-react';
+import ProductReviews from '../components/ProductReviews';
 import ProductCard from '../components/ProductCard';
 import SmartImage from '../components/SmartImage';
 import { EmptyState, PageLoader, QuantitySelector, SectionHeading, Spinner } from '../components/ui';
@@ -8,7 +9,9 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import useLiveUpdates, { CATALOG_EVENTS } from '../hooks/useLiveUpdates';
-import { productService } from '../services';
+import { productService, wishlistService } from '../services';
+import { getErrorMessage } from '../services/api';
+import toast from 'react-hot-toast';
 import { formatPrice, stockInfo } from '../utils/format';
 
 export default function ProductDetails() {
@@ -150,6 +153,21 @@ export default function ProductDetails() {
                   <Zap size={18} /> Buy Now
                 </button>
               </div>
+              <button
+                type="button"
+                className="btn-outline w-full"
+                onClick={async () => {
+                  if (!user) return navigate('/login', { state: { from: { pathname: `/products/${product.slug || product._id}` } } });
+                  try {
+                    const res = await wishlistService.add(product._id);
+                    toast.success(res.message);
+                  } catch (err) {
+                    toast.error(getErrorMessage(err));
+                  }
+                }}
+              >
+                <Heart size={18} /> Save to wishlist
+              </button>
               {maxQty === 0 && <p className="text-sm text-amber-700">You already have all available stock in your cart.</p>}
             </div>
           )}
@@ -170,14 +188,16 @@ export default function ProductDetails() {
 
       <div className="card mt-12 overflow-hidden">
         <div className="flex border-b border-slate-200">
-          {['description', 'specifications'].map((t) => (
+          {['description', 'specifications', 'reviews'].map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`border-b-2 px-6 py-4 text-sm font-semibold capitalize transition ${tab === t ? 'border-accent-500 text-ink-900' : 'border-transparent text-slate-500 hover:text-ink-900'}`}>
               {t}
             </button>
           ))}
         </div>
         <div className="p-6 sm:p-8">
-          {tab === 'description' ? (
+          {tab === 'reviews' ? (
+            <ProductReviews productId={product._id} />
+          ) : tab === 'description' ? (
             <p className="leading-relaxed whitespace-pre-line text-slate-600">{product.description}</p>
           ) : product.specifications.length ? (
             <table className="w-full max-w-2xl text-sm">
